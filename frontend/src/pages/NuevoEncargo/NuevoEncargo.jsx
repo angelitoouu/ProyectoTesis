@@ -526,21 +526,40 @@ const NuevoEncargo = () => {
               </>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
-                {/* Columna Izquierda: Fecha */}
-                <div className="form-group">
-                  <label htmlFor="fecha_entrega_estimada">
-                    ¿Para cuándo necesitas tu prenda aproximadamente? (Opcional)
-                  </label>
-                  <input
-                    id="fecha_entrega_estimada"
-                    name="fecha_entrega_estimada"
-                    type="date"
-                    value={form.fecha_entrega_estimada}
-                    onChange={handleChange}
-                  />
-                  <span className="hint">
-                    Si lo dejas en blanco, la encargada asignará la fecha al revisar el trabajo.
-                  </span>
+                {/* Columna Izquierda: Fecha y Valores Estimados */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div className="form-group">
+                    <label htmlFor="fecha_entrega_estimada">
+                      ¿Para cuándo necesitas tu prenda aproximadamente? (Opcional)
+                    </label>
+                    <input
+                      id="fecha_entrega_estimada"
+                      name="fecha_entrega_estimada"
+                      type="date"
+                      value={form.fecha_entrega_estimada}
+                      onChange={handleChange}
+                    />
+                    <span className="hint">
+                      Si lo dejas en blanco, la encargada asignará la fecha al revisar el trabajo.
+                    </span>
+                  </div>
+
+                  {/* Cuadro de Valores Referenciales */}
+                  <div style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '0.9rem 1.1rem' }}>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)', display: 'block', marginBottom: '0.45rem' }}>
+                      Valores Estimados de Prendas y Arreglos:
+                    </span>
+                    <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
+                      <li><strong>Bastas (pantalón, jeans o falda):</strong> $3.000 – $5.000</li>
+                      <li><strong>Cambio de cierre:</strong> $4.000 – $7.000</li>
+                      <li><strong>Ajustes de cintura / entalles:</strong> $5.000 – $9.000</li>
+                      <li><strong>Arreglos de chaquetas o abrigos:</strong> $8.000 – $15.000</li>
+                      <li><strong>Confección de vestidos / prendas a medida:</strong> desde $15.000</li>
+                    </ul>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-light)', display: 'block', marginTop: '0.5rem', fontStyle: 'italic' }}>
+                      * Precios referenciales. El valor final se confirmará al revisar la prenda físicamente en el taller.
+                    </span>
+                  </div>
                 </div>
 
                 {/* Columna Derecha: Modalidad de Pago */}
