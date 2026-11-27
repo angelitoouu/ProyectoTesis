@@ -472,7 +472,7 @@ const NuevoEncargo = () => {
           </div>
 
           {/* Card 4: Fechas y Presupuesto / Abono */}
-          <div className="form-card">
+          <div className="form-card" style={!autenticado ? { gridColumn: '1 / -1' } : {}}>
             <h3>{autenticado ? 'Entrega y Presupuesto' : 'Fecha y Modalidad de Pago'}</h3>
 
             {autenticado ? (
@@ -574,19 +574,36 @@ const NuevoEncargo = () => {
                   </div>
 
                   {form.opcion_pago === 'abono' && (
-                    <div className="form-group" style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
-                      <label htmlFor="abono_cliente">Monto del Abono Inicial ($)</label>
-                      <input
-                        id="abono_cliente"
-                        name="abono"
-                        type="number"
-                        min="0"
-                        placeholder="Ej. 5000"
-                        value={form.abono}
-                        onChange={handleChange}
-                      />
-                      <span className="hint">Monto aproximado que deseas abonar antes de la entrega final.</span>
-                    </div>
+                    <>
+                      <div className="form-group" style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                        <label htmlFor="abono_cliente">Monto del Abono Inicial ($)</label>
+                        <input
+                          id="abono_cliente"
+                          name="abono"
+                          type="number"
+                          min="0"
+                          placeholder="Ej. 5000"
+                          value={form.abono}
+                          onChange={handleChange}
+                        />
+                        <span className="hint">Monto aproximado que deseas abonar antes de la entrega final.</span>
+                      </div>
+
+                      {/* Viñeta con datos de transferencia bancaria */}
+                      <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 'var(--radius-sm)', padding: '0.85rem 1rem' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#166534', display: 'block', marginBottom: '0.4rem' }}>
+                          Datos para Transferir:
+                        </span>
+                        <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.82rem', color: '#14532d', lineHeight: 1.6 }}>
+                          <li><strong>Banco:</strong> BancoEstado (CuentaRUT)</li>
+                          <li><strong>Tipo de Cuenta:</strong> Cuenta Vista</li>
+                          <li><strong>Nombre:</strong> Taller de Costura</li>
+                          <li><strong>RUT:</strong> 12.345.678-9</li>
+                          <li><strong>N° Cuenta:</strong> 12345678</li>
+                          <li><strong>Correo:</strong> pagos@tallerdecostura.cl</li>
+                        </ul>
+                      </div>
+                    </>
                   )}
 
                   <div style={{ background: '#f8fafc', border: '1px dashed var(--border)', padding: '0.85rem', borderRadius: 'var(--radius-sm)', marginTop: '0.2rem' }}>
