@@ -474,25 +474,23 @@ const NuevoEncargo = () => {
           {/* Card 4: Fechas y Presupuesto / Abono */}
           <div className="form-card">
             <h3>{autenticado ? 'Entrega y Presupuesto' : 'Fecha y Modalidad de Pago'}</h3>
-            <div className="form-group">
-              <label htmlFor="fecha_entrega_estimada">
-                {autenticado ? 'Fecha Estimada de Entrega *' : '¿Para cuándo necesitas tu prenda aproximadamente? (Opcional)'}
-              </label>
-              <input
-                id="fecha_entrega_estimada"
-                name="fecha_entrega_estimada"
-                type="date"
-                value={form.fecha_entrega_estimada}
-                onChange={handleChange}
-                required={autenticado}
-              />
-              {!autenticado && (
-                <span className="hint">Si lo dejas en blanco, la encargada asignará la fecha al revisar el trabajo.</span>
-              )}
-            </div>
 
             {autenticado ? (
               <>
+                <div className="form-group">
+                  <label htmlFor="fecha_entrega_estimada">
+                    Fecha Estimada de Entrega *
+                  </label>
+                  <input
+                    id="fecha_entrega_estimada"
+                    name="fecha_entrega_estimada"
+                    type="date"
+                    value={form.fecha_entrega_estimada}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
                 <div className="form-row-2">
                   <div className="form-group">
                     <label htmlFor="precio_total">Precio Total ($) *</label>
@@ -527,58 +525,78 @@ const NuevoEncargo = () => {
                 </div>
               </>
             ) : (
-              <div style={{ marginTop: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  Modalidad de Abono / Pago (Opcional)
-                </span>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', fontSize: '0.88rem' }}>
-                    <input
-                      type="radio"
-                      name="opcion_pago"
-                      value="despues"
-                      checked={form.opcion_pago === 'despues'}
-                      onChange={handleChange}
-                    />
-                    <span>Pagar al momento de la entrega o coordinar con el taller</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
+                {/* Columna Izquierda: Fecha */}
+                <div className="form-group">
+                  <label htmlFor="fecha_entrega_estimada">
+                    ¿Para cuándo necesitas tu prenda aproximadamente? (Opcional)
                   </label>
-
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', fontSize: '0.88rem' }}>
-                    <input
-                      type="radio"
-                      name="opcion_pago"
-                      value="abono"
-                      checked={form.opcion_pago === 'abono'}
-                      onChange={handleChange}
-                    />
-                    <span>Deseo indicar un abono inicial anticipado</span>
-                  </label>
+                  <input
+                    id="fecha_entrega_estimada"
+                    name="fecha_entrega_estimada"
+                    type="date"
+                    value={form.fecha_entrega_estimada}
+                    onChange={handleChange}
+                  />
+                  <span className="hint">
+                    Si lo dejas en blanco, la encargada asignará la fecha al revisar el trabajo.
+                  </span>
                 </div>
 
-                {form.opcion_pago === 'abono' && (
-                  <div className="form-group" style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
-                    <label htmlFor="abono_cliente">Monto del Abono Inicial ($)</label>
-                    <input
-                      id="abono_cliente"
-                      name="abono"
-                      type="number"
-                      min="0"
-                      placeholder="Ej. 5000"
-                      value={form.abono}
-                      onChange={handleChange}
-                    />
-                    <span className="hint">Monto aproximado que deseas abonar antes de la entrega final.</span>
-                  </div>
-                )}
-
-                <div style={{ background: '#f8fafc', border: '1px dashed var(--border)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)', display: 'block', marginBottom: '0.15rem' }}>
-                    Nota sobre el Presupuesto
+                {/* Columna Derecha: Modalidad de Pago */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                    Modalidad de Abono / Pago (Opcional)
                   </span>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.4, margin: 0 }}>
-                    El valor final de la confección o arreglo será confirmado por la encargada del taller tras revisar tu prenda físicamente.
-                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', fontSize: '0.88rem' }}>
+                      <input
+                        type="radio"
+                        name="opcion_pago"
+                        value="despues"
+                        checked={form.opcion_pago === 'despues'}
+                        onChange={handleChange}
+                      />
+                      <span>Pagar al momento de la entrega o coordinar con el taller</span>
+                    </label>
+
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', fontSize: '0.88rem' }}>
+                      <input
+                        type="radio"
+                        name="opcion_pago"
+                        value="abono"
+                        checked={form.opcion_pago === 'abono'}
+                        onChange={handleChange}
+                      />
+                      <span>Deseo indicar un abono inicial anticipado</span>
+                    </label>
+                  </div>
+
+                  {form.opcion_pago === 'abono' && (
+                    <div className="form-group" style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                      <label htmlFor="abono_cliente">Monto del Abono Inicial ($)</label>
+                      <input
+                        id="abono_cliente"
+                        name="abono"
+                        type="number"
+                        min="0"
+                        placeholder="Ej. 5000"
+                        value={form.abono}
+                        onChange={handleChange}
+                      />
+                      <span className="hint">Monto aproximado que deseas abonar antes de la entrega final.</span>
+                    </div>
+                  )}
+
+                  <div style={{ background: '#f8fafc', border: '1px dashed var(--border)', padding: '0.85rem', borderRadius: 'var(--radius-sm)', marginTop: '0.2rem' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)', display: 'block', marginBottom: '0.15rem' }}>
+                      Nota sobre el Presupuesto
+                    </span>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.4, margin: 0 }}>
+                      El valor final de la confección o arreglo será confirmado por la encargada del taller tras revisar tu prenda físicamente.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
