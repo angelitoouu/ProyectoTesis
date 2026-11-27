@@ -34,4 +34,13 @@ const updateCliente = async (req, res, next) => {
   }
 };
 
-module.exports = { getClientes, getCliente, updateCliente };
+const deleteCliente = async (req, res, next) => {
+  try {
+    await clienteService.deleteCliente(req.params.id);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getClientes, getCliente, updateCliente, deleteCliente };

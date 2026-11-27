@@ -17,6 +17,9 @@ const Clientes = () => {
   const [filtro, setFiltro] = useState('');
   const [cargando, setCargando] = useState(true);
   const [cargandoFicha, setCargandoFicha] = useState(false);
+  const [clienteAEliminar, setClienteAEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
 
   useEffect(() => {
     cargarClientes();
@@ -31,6 +34,38 @@ const Clientes = () => {
       console.error('Error al cargar clientes:', error);
     } finally {
       setCargando(false);
+    }
+  };
+
+  const solicitarEliminar = (cliente, ev) => {
+    if (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+    }
+    setClienteAEliminar(cliente);
+  };
+
+  const confirmarEliminar = async () => {
+    if (!clienteAEliminar) return;
+    try {
+      setEliminando(true);
+      await api.delete(`/clientes/${clienteAEliminar.id}`);
+      setClientes((prev) => prev.filter((c) => c.id !== clienteAEliminar.id));
+      if (seleccionado && seleccionado.id === clienteAEliminar.id) {
+        setSeleccionado(null);
+      }
+      setMensaje({
+        tipo: 'success',
+        texto: `Cliente "${clienteAEliminar.nombre}" eliminado correctamente.`,
+      });
+      setTimeout(() => setMensaje(null), 3000);
+      setClienteAEliminar(null);
+    } catch (error) {
+      console.error('Error al eliminar cliente:', error);
+      setMensaje({ tipo: 'error', texto: 'No se pudo eliminar el cliente.' });
+      setTimeout(() => setMensaje(null), 3500);
+    } finally {
+      setEliminando(false);
     }
   };
 
@@ -81,6 +116,12 @@ const Clientes = () => {
         <h1>Fichas de Clientes</h1>
         <p>Directorio de clientes del taller con historial de prendas confeccionadas y cuaderno de medidas corporales.</p>
       </div>
+
+      {mensaje && (
+        <div className={`alert alert-${mensaje.tipo}`} style={{ marginBottom: '1.5rem' }}>
+          <div>{mensaje.texto}</div>
+        </div>
+      )}
 
       <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
         <input
@@ -140,7 +181,26 @@ const Clientes = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.3rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.6rem', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={(ev) => solicitarEliminar(c, ev)}
+                  style={{
+                    padding: '0.42rem 0.75rem',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: '#fee2e2',
+                    color: '#b91c1c',
+                    border: '1px solid #fecaca',
+                    borderRadius: 'var(--radius-sm, 6px)',
+                    cursor: 'pointer',
+                    boxShadow: 'none',
+                    transition: 'var(--transition)',
+                  }}
+                  title="Eliminar cliente"
+                >
+                  Eliminar
+                </button>
                 <button
                   type="button"
                   className={estaSeleccionado ? 'btn' : 'btn btn-secondary'}
@@ -174,15 +234,23 @@ const Clientes = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <div style={{ textAlign: 'right', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
                 <div>Teléfono: <strong style={{ color: 'var(--text-main)' }}>{seleccionado.telefono}</strong></div>
                 <div>Dirección: <strong style={{ color: 'var(--text-main)' }}>{seleccionado.direccion || 'Sin dirección registrada'}</strong></div>
               </div>
               <button
                 type="button"
+                className="btn btn-danger"
+                style={{ padding: '0.45rem 0.85rem', fontSize: '0.82rem' }}
+                onClick={(ev) => solicitarEliminar(seleccionado, ev)}
+              >
+                Eliminar cliente
+              </button>
+              <button
+                type="button"
                 className="btn btn-secondary"
-                style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem' }}
+                style={{ padding: '0.45rem 0.85rem', fontSize: '0.82rem' }}
                 onClick={() => setSeleccionado(null)}
               >
                 Cerrar ficha
@@ -292,6 +360,38 @@ const Clientes = () => {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal interactivo de confirmación de eliminación */}
+      {clienteAEliminar && (
+        <div className="modal-backdrop" onClick={() => !eliminando && setClienteAEliminar(null)}>
+          <div className="modal-card" onClick={(ev) => ev.stopPropagation()}>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.6rem', color: 'var(--text-main)', fontWeight: 800 }}>
+              ¿Eliminar cliente?
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.94rem', marginBottom: '1.4rem', lineHeight: 1.5 }}>
+              ¿Estás seguro de que deseas eliminar permanentemente a <strong>"{clienteAEliminar.nombre}"</strong>? Esta acción también eliminará sus encargos e historial asociado.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setClienteAEliminar(null)}
+                disabled={eliminando}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={confirmarEliminar}
+                disabled={eliminando}
+              >
+                {eliminando ? 'Eliminando...' : 'Sí, eliminar'}
+              </button>
             </div>
           </div>
         </div>

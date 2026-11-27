@@ -41,4 +41,19 @@ const updateCliente = async (id, { nombre, telefono, direccion }) => {
   return rows[0];
 };
 
-module.exports = { getAllClientes, getClienteConHistorial, findOrCreateCliente, updateCliente };
+const deleteCliente = async (id) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM encargos WHERE cliente_id = $1', [id]);
+    await client.query('DELETE FROM clientes WHERE id = $1', [id]);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+module.exports = { getAllClientes, getClienteConHistorial, findOrCreateCliente, updateCliente, deleteCliente };
